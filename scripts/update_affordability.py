@@ -27,9 +27,10 @@ Recreates the method of the original Hilliard Housing Affordability Tracker
   acs.csv /            ACS 5-year estimates from the Census API (only when CENSUS_API_KEY is set):
   acs_housing_mix.csv  B01003, B19013, B25003, B25070, B25024.
 
-Rules: completed quarters that are missing are added. Quarters already in a file are left alone,
-except mortgage-rate quarters from 2025Q3 on (the original tracker marked those as estimates),
-rent cells that were blank, and any quarter passed with --refresh. Nothing is deleted.
+Rules: sales, AMI and ACS rows already in a file are left alone (hand edits stick); completed
+quarters that are missing are added, and --refresh recomputes named sales quarters. Mortgage rates
+and rents always mirror the current official series (PMMS and the current ZORI release), since
+both publishers revise and mixing releases would create artificial jumps. Nothing is deleted.
 
 Usage:  python scripts/update_affordability.py [--dry-run] [--refresh 2026Q1,2026Q2] [--skip-acs]
 """
@@ -53,7 +54,6 @@ CITY_DISTRICTS = {
 GEOS = ['Hilliard', 'Dublin', 'Gahanna', 'Grove City', 'Westerville', 'Franklin County']
 SF_LUC = re.compile(r'^51[0-3]$')
 CONDO_LUC = re.compile(r'^55[0-6]$')
-RATE_ESTIMATES_FROM = '2025Q3'
 QUARTER_LAG_DAYS = 30          # wait this long after a quarter ends so late recordings land
 ZORI_CITIES = {'Hilliard', 'Dublin', 'Gahanna', 'Grove City', 'Westerville'}
 ACS_PLACES = {'Hilliard': '35882', 'Dublin': '22694', 'Gahanna': '29106',
@@ -220,8 +220,8 @@ def load_sfla(parcels):
     name = next(n for n in z.namelist() if n.lower().startswith('dwelling'))
     sfla = defaultdict(float)
     with z.open(name) as f:
-        reader = csv.reader(io.TextIOWrapper(f, encoding='latin-1'), delimiter='\t', quotechar='"')
-        hdr = next(reader)
+        reader = csv.reader(io.TextIOWrapper(f, encoding='utf-8-sig', errors='replace'), delimiter='\t', quotechar='"')
+        hdr = [h.strip().strip('"').lstrip('\ufeff').upper() for h in next(reader)]
         i_id, i_sf = hdr.index('PARCEL ID'), hdr.index('SFLA')
         for row in reader:
             if len(row) > i_sf and row[i_id] in parcels:
@@ -330,9 +330,8 @@ def update_rates(today, sales_quarters, dry):
         if e > today:  # quarter not finished
             continue
         val = f'{sum(by_q[q]) / len(by_q[q]):.2f}'
-        if q not in current or (q >= RATE_ESTIMATES_FROM and current[q] != val):
-            if current.get(q) != val:
-                changed.append(f'{q} {current.get(q, "—")}→{val}')
+        if current.get(q) != val:
+            changed.append(f'{q} {current.get(q, "—")}→{val}')
             current[q] = val
     if changed:
         log(f'Mortgage rates ({src}): ' + ', '.join(changed))
@@ -371,16 +370,16 @@ def update_rents(sales_quarters, dry):
             val = str(int(round(float(v))))
             old = cur.get((q, g))
             if old in (None, ''):
-                cur[(q, g)] = val
                 added.append(f'{q} {g}')
-            elif old != val and q >= '2025Q4':
-                checks.append(f'{q} {g}: file {old}, Zillow now {val}')
+            elif old != val:
+                checks.append(f'{q} {g} {old}→{val}')
+            cur[(q, g)] = val
     if added:
         log(f'Rents (Zillow ZORI): added {len(added)} values through {max(a.split()[0] for a in added)}')
     else:
-        log('Rents: no new values.')
+        log('Rents: no new quarters.')
     if checks:
-        log('  Note — Zillow revised recent rents (left unchanged): ' + '; '.join(checks[:6]))
+        log(f'  Zillow revised {len(checks)} earlier values (file now matches the current ZORI release), e.g. ' + '; '.join(checks[-4:]))
     order = ['Hilliard', 'Dublin', 'Gahanna', 'Grove City', 'Westerville', 'Columbus metro']
     out = [{'quarter': q, 'geography': g, 'rent': v} for (q, g), v in cur.items() if v not in (None, '')]
     out.sort(key=lambda r: (order.index(r['geography']) if r['geography'] in order else 99, r['quarter']))
