@@ -1,0 +1,70 @@
+name: Update housing market data
+
+# Refreshes data/*.csv for the Housing Market & Affordability section.
+# Runs monthly after the Franklin County Auditor posts its appraisal extract (around the 15th),
+# and can be run any time from the Actions tab ("Run workflow").
+on:
+  schedule:
+    - cron: '17 11 20 * *'   # 20th of each month, ~7am Eastern
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: 'Quarters to recompute (optional), e.g. 2026Q2,2026Q3'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Dry run (show what would change, commit nothing)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-affordability
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests openpyxl
+
+      - name: Update data files
+        id: run
+        continue-on-error: true
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          HUD_API_TOKEN: ${{ secrets.HUD_API_TOKEN }}
+        run: |
+          args=""
+          if [ -n "${{ github.event.inputs.refresh }}" ]; then args="$args --refresh ${{ github.event.inputs.refresh }}"; fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi
+          python scripts/update_affordability.py $args
+
+      - name: Commit changes
+        run: |
+          if git diff --quiet -- data; then
+            echo "No data changes."
+          else
+            git config user.name "hilliard-dashboard-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data
+            { echo "Automated housing market data update"; echo; cat .update-notes.txt; } > /tmp/msg.txt
+            git commit -F /tmp/msg.txt
+            git push
+          fi
+
+      - name: Report failure
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "::error::One or more data sources could not be updated. See the step summary / log above."
+          exit 1

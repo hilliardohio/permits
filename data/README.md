@@ -1,6 +1,24 @@
 # Housing Market & Affordability data
 
-Everything in the dashboard's **Housing Market & Affordability** and **Context (ACS)** sections is calculated from the CSV files in this folder. To update the dashboard, add rows to these files. The KPIs, year-over-year changes, "Income Needed" figures, the Latest Quarter table and the "as of" labels all update on their own. You don't need to edit `index.html`.
+Everything in the dashboard's **Housing Market & Affordability** and **Context (ACS)** sections is calculated from the CSV files in this folder. These files are updated automatically each month (see below), and you can also edit them by hand. The KPIs, year-over-year changes, "Income Needed" figures, the Latest Quarter table and the "as of" labels all update on their own. You don't need to edit `index.html`.
+
+## Automatic updates
+
+A scheduled job (`.github/workflows/update-affordability.yml`, running `scripts/update_affordability.py`) refreshes these files on the **20th of every month** and commits any changes. You can also run it any time: on GitHub, go to **Actions → Update housing market data → Run workflow**. That form also has a dry-run option and a box for recomputing specific quarters. The job follows the original tracker's documented method:
+
+| File | Source | What the job does |
+|---|---|---|
+| `sales.csv`, `sales_by_type.csv` | Franklin County Auditor **Daily Conveyances** (audr-apps.franklincountyohio.gov/conveyance) plus the **Dwelling** table in the Auditor's monthly appraisal extract (apps.franklincountyauditor.com/Outside_User_Files) | Adds each quarter once it has been over for 30 days. A sale counts if it is non-exempt, land and building, a single parcel, land use 510–513 (single-family) or 550–556 (condo/townhome), and $10,000 or more. City is set by the parcel's municipal tax district: Hilliard 050/053/054, Dublin 273–275, Gahanna 025–027, Grove City 040/042, Westerville 080. Price per sq ft is the median of price ÷ finished living area (SFLA). |
+| `mortgage_rates.csv` | Freddie Mac PMMS 30-year fixed (via FRED, series MORTGAGE30US) | Adds each finished quarter's average. Replaces the estimated rates from 2025 Q3 on with actual averages. |
+| `rents.csv` | Zillow ZORI (City and Metro files) | Adds each quarter's quarter-end month value and fills in blank cells. |
+| `hud_ami.csv` | HUD income limits API | Adds the new year once HUD publishes it. **Requires a `HUD_API_TOKEN` secret.** Without it, the job reminds you to add the row by hand. |
+| `acs.csv`, `acs_housing_mix.csv` | Census ACS 5-year API | Adds each new year of 5-year estimates. **Requires a `CENSUS_API_KEY` secret.** |
+
+Rows already in the files are left alone, except for the estimated mortgage rates and blank rent cells. That means hand edits stick. To recompute a quarter on purpose, enter it in the "Quarters to recompute" box when you run the workflow.
+
+**Setting up the two keys (one time):** get a free Census key at api.census.gov/data/key_signup.html and a free HUD token at huduser.gov/hudapi/public/register. Then on GitHub go to **Settings → Secrets and variables → Actions → New repository secret** and add them as `CENSUS_API_KEY` and `HUD_API_TOKEN`.
+
+If a source is unavailable, the job still saves whatever it could update, then marks the run as failed. GitHub emails you about failed runs, and the run's summary page shows which source didn't respond.
 
 ## How to edit a file on GitHub
 
@@ -12,7 +30,7 @@ You can also open a file in Excel, add the rows, and **Save As → CSV**. Then u
 
 Quarters are written as `2026Q2`. Plain numbers are best (`386000`), but `$386,000` is also accepted.
 
-## Quarterly update (after each quarter ends)
+## Updating by hand (quarterly, if needed)
 
 | File | What to add | Source |
 |---|---|---|
