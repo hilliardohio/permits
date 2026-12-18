@@ -1,0 +1,51 @@
+quarter,type,sales,median_price
+2020Q1,Single-family detached,66,363300
+2020Q2,Single-family detached,113,361000
+2020Q3,Single-family detached,140,337400
+2020Q4,Single-family detached,125,358300
+2021Q1,Single-family detached,72,344200
+2021Q2,Single-family detached,119,385000
+2021Q3,Single-family detached,166,387400
+2021Q4,Single-family detached,133,405000
+2022Q1,Single-family detached,77,427500
+2022Q2,Single-family detached,106,456500
+2022Q3,Single-family detached,125,455000
+2022Q4,Single-family detached,105,435000
+2023Q1,Single-family detached,76,454000
+2023Q2,Single-family detached,105,479000
+2023Q3,Single-family detached,107,500000
+2023Q4,Single-family detached,92,463800
+2024Q1,Single-family detached,68,434500
+2024Q2,Single-family detached,80,454400
+2024Q3,Single-family detached,110,427000
+2024Q4,Single-family detached,66,370000
+2025Q1,Single-family detached,50,400000
+2025Q2,Single-family detached,107,495000
+2025Q3,Single-family detached,108,458500
+2025Q4,Single-family detached,102,390000
+2026Q1,Single-family detached,75,435000
+2020Q1,Condo / townhome,11,230000
+2020Q2,Condo / townhome,17,225000
+2020Q3,Condo / townhome,24,269500
+2020Q4,Condo / townhome,16,216500
+2021Q1,Condo / townhome,12,265000
+2021Q2,Condo / townhome,14,283500
+2021Q3,Condo / townhome,17,280000
+2021Q4,Condo / townhome,14,279000
+2022Q1,Condo / townhome,16,312500
+2022Q2,Condo / townhome,11,333000
+2022Q3,Condo / townhome,14,313000
+2022Q4,Condo / townhome,10,312500
+2023Q1,Condo / townhome,11,310000
+2023Q2,Condo / townhome,23,335000
+2023Q3,Condo / townhome,10,295000
+2023Q4,Condo / townhome,12,296000
+2024Q1,Condo / townhome,11,345000
+2024Q2,Condo / townhome,13,333000
+2024Q3,Condo / townhome,12,339000
+2024Q4,Condo / townhome,9,325000
+2025Q1,Condo / townhome,8,280500
+2025Q2,Condo / townhome,25,325000
+2025Q3,Condo / townhome,24,376000
+2025Q4,Condo / townhome,24,334000
+2026Q1,Condo / townhome,19,310000

@@ -1,0 +1,6 @@
+setting,value,notes
+down_payment,0.10,Share of price paid as down payment (0.10 = 10%)
+property_tax_rate,0.018,Effective annual property tax rate as share of price
+annual_insurance,1200,Annual homeowners insurance in dollars
+pmi_rate,0.004,Annual private mortgage insurance as share of loan
+housing_cost_share,0.30,Share of gross income spent on housing (affordability standard)
