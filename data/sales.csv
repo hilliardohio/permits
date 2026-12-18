@@ -24,6 +24,8 @@ quarter,geography,sales,median_price,median_ppsf
 2025Q3,Hilliard,132,428600,223
 2025Q4,Hilliard,126,370000,228
 2026Q1,Hilliard,94,386000,223
+2026Q2,Hilliard,123,402000,231
+2026Q3,Hilliard,148,410000,241
 2020Q1,Dublin,88,400000,159
 2020Q2,Dublin,123,405000,163
 2020Q3,Dublin,157,425000,167
@@ -49,6 +51,8 @@ quarter,geography,sales,median_price,median_ppsf
 2025Q3,Dublin,156,626000,251
 2025Q4,Dublin,112,544000,237
 2026Q1,Dublin,77,612500,246
+2026Q2,Dublin,163,601000,253
+2026Q3,Dublin,151,600000,248
 2020Q1,Gahanna,63,239900,142
 2020Q2,Gahanna,98,235000,152
 2020Q3,Gahanna,108,261300,150
@@ -74,6 +78,8 @@ quarter,geography,sales,median_price,median_ppsf
 2025Q3,Gahanna,136,353800,215
 2025Q4,Gahanna,111,339900,217
 2026Q1,Gahanna,72,410000,217
+2026Q2,Gahanna,141,385000,235
+2026Q3,Gahanna,140,374800,225
 2020Q1,Grove City,81,250000,137
 2020Q2,Grove City,137,252500,137
 2020Q3,Grove City,159,265000,144
@@ -99,6 +105,8 @@ quarter,geography,sales,median_price,median_ppsf
 2025Q3,Grove City,193,359900,198
 2025Q4,Grove City,188,340500,193
 2026Q1,Grove City,142,315000,199
+2026Q2,Grove City,208,351600,214
+2026Q3,Grove City,210,345000,206
 2020Q1,Westerville,52,259200,145
 2020Q2,Westerville,77,285500,146
 2020Q3,Westerville,97,277000,154
@@ -124,6 +132,8 @@ quarter,geography,sales,median_price,median_ppsf
 2025Q3,Westerville,132,383700,219
 2025Q4,Westerville,90,392500,221
 2026Q1,Westerville,74,377000,228
+2026Q2,Westerville,116,410400,223
+2026Q3,Westerville,139,425000,224
 2020Q1,Franklin County,2334,209400,137
 2020Q2,Franklin County,3240,229200,147
 2020Q3,Franklin County,4175,236000,150
@@ -149,3 +159,5 @@ quarter,geography,sales,median_price,median_ppsf
 2025Q3,Franklin County,4787,300000,209
 2025Q4,Franklin County,4144,279900,201
 2026Q1,Franklin County,3245,284900,202
+2026Q2,Franklin County,4868,307500,217
+2026Q3,Franklin County,4983,305000,214

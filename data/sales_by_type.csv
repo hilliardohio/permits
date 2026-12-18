@@ -24,6 +24,8 @@ quarter,type,sales,median_price
 2025Q3,Single-family detached,108,458500
 2025Q4,Single-family detached,102,390000
 2026Q1,Single-family detached,75,435000
+2026Q2,Single-family detached,102,428800
+2026Q3,Single-family detached,115,440000
 2020Q1,Condo / townhome,11,230000
 2020Q2,Condo / townhome,17,225000
 2020Q3,Condo / townhome,24,269500
@@ -49,3 +51,5 @@ quarter,type,sales,median_price
 2025Q3,Condo / townhome,24,376000
 2025Q4,Condo / townhome,24,334000
 2026Q1,Condo / townhome,19,310000
+2026Q2,Condo / townhome,21,342500
+2026Q3,Condo / townhome,33,374900
