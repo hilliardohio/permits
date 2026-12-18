@@ -9,12 +9,12 @@ A scheduled job (`.github/workflows/update-affordability.yml`, running `scripts/
 | File | Source | What the job does |
 |---|---|---|
 | `sales.csv`, `sales_by_type.csv` | Franklin County Auditor **Daily Conveyances** (audr-apps.franklincountyohio.gov/conveyance) plus the **Dwelling** table in the Auditor's monthly appraisal extract (apps.franklincountyauditor.com/Outside_User_Files) | Adds each quarter once it has been over for 30 days. A sale counts if it is non-exempt, land and building, a single parcel, land use 510–513 (single-family) or 550–556 (condo/townhome), and $10,000 or more. City is set by the parcel's municipal tax district: Hilliard 050/053/054, Dublin 273–275, Gahanna 025–027, Grove City 040/042, Westerville 080. Price per sq ft is the median of price ÷ finished living area (SFLA). |
-| `mortgage_rates.csv` | Freddie Mac PMMS 30-year fixed (via FRED, series MORTGAGE30US) | Adds each finished quarter's average. Replaces the estimated rates from 2025 Q3 on with actual averages. |
-| `rents.csv` | Zillow ZORI (City and Metro files) | Adds each quarter's quarter-end month value and fills in blank cells. |
+| `mortgage_rates.csv` | Freddie Mac PMMS 30-year fixed (via FRED, series MORTGAGE30US) | Keeps every quarter equal to the official quarterly average of the weekly rates. That replaced the old tracker's estimated rates for 2025 Q3–2026 Q1. |
+| `rents.csv` | Zillow ZORI (City and Metro files) | Keeps every quarter equal to the current ZORI release's quarter-end month value. Zillow revises its smoothed index, so earlier values can shift slightly. |
 | `hud_ami.csv` | HUD income limits API | Adds the new year once HUD publishes it. **Requires a `HUD_API_TOKEN` secret.** Without it, the job reminds you to add the row by hand. |
 | `acs.csv`, `acs_housing_mix.csv` | Census ACS 5-year API | Adds each new year of 5-year estimates. **Requires a `CENSUS_API_KEY` secret.** |
 
-Rows already in the files are left alone, except for the estimated mortgage rates and blank rent cells. That means hand edits stick. To recompute a quarter on purpose, enter it in the "Quarters to recompute" box when you run the workflow.
+Sales, AMI and ACS rows already in the files are left alone, so hand edits stick. Mortgage rates and rents always follow the publisher's current numbers. To recompute a quarter on purpose, enter it in the "Quarters to recompute" box when you run the workflow.
 
 **Setting up the two keys (one time):** get a free Census key at api.census.gov/data/key_signup.html and a free HUD token at huduser.gov/hudapi/public/register. Then on GitHub go to **Settings → Secrets and variables → Actions → New repository secret** and add them as `CENSUS_API_KEY` and `HUD_API_TOKEN`.
 
@@ -55,4 +55,4 @@ The page treats the **latest quarter in `sales.csv`** as the current quarter. If
 
 ## History
 
-Data through 2026 Q1 was carried over unchanged from the earlier Hilliard Housing Affordability Tracker (gabe-lade.github.io/swank-program/data/hilliard-housing-tracker.html). That tracker flagged mortgage rates from 2025 Q3 on as close estimates, so replace those rows with the Freddie Mac quarterly averages when convenient. It also noted that 2025 Q3 sales are missing about 6% of recording days.
+Data through 2026 Q1 was carried over unchanged from the earlier Hilliard Housing Affordability Tracker (gabe-lade.github.io/swank-program/data/hilliard-housing-tracker.html). The automated update has since replaced its estimated mortgage rates with Freddie Mac's actual averages, and its rents with the current ZORI release. Sales history before 2026 Q2 is the tracker's. Re-running 2026 Q1 with the automated method reproduced the tracker's Hilliard figures exactly (94 sales, $386,000, $223/sq ft). The tracker noted that 2025 Q3 sales are missing about 6% of recording days.
